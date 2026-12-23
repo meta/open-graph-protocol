@@ -96,7 +96,13 @@ available in.</li>
 <li><code>og:site_name</code> - If your object is part of a larger web site, the name which
 should be displayed for the overall site. e.g., "IMDb".</li>
 <li><code>og:video</code> - A URL to a video file that complements this object.</li>
+<li><code>og:image:landscape</code> - An image URL intended for a wider-than-tall preview.</li>
+<li><code>og:image:square</code> - An image URL intended for an equally wide and tall preview.</li>
+<li><code>og:image:portrait</code> - An image URL intended for a taller-than-wide preview.</li>
 </ul>
+
+<p>The three orientation-specific image properties are optional alternatives to
+the default image. See <a href="#responsive_images">Responsive Image Selection</a>.</p>
 
 <p>For example (line-break solely for display purposes):</p>
 
@@ -170,6 +176,11 @@ HTTPS.</li>
 <code>&lt;meta&gt;</code> tag on your page. The first tag (from top to bottom) is given
 preference during conflicts.</p>
 
+<p>Consumers supporting <a href="#responsive_images">Responsive Image Selection</a> may
+select an image suitable for the presentation context. Document order still
+determines preference among equally suitable images and the default when no
+responsive selection can be made. Other arrays are unaffected.</p>
+
 <pre><code>&lt;meta property="og:image" content="https://example.com/rock.jpg" /&gt;
 &lt;meta property="og:image" content="https://example.com/rock2.jpg" /&gt;
 </code></pre>
@@ -190,6 +201,100 @@ is considered to be done and another one is started.</p>
 
 <p>means there are 3 images on this page, the first image is <code>300x300</code>, the middle
 one has unspecified dimensions, and the last one is <code>1000</code>px tall.</p>
+
+<hr />
+
+<h2><a id="responsive_images" href="#responsive_images">Responsive Image Selection</a></h2>
+
+<p>An object may be displayed in several presentation contexts with different
+image aspect ratios. Publishers can provide separately composed images for
+these contexts. Consumers may select a suitable image to reduce cropping or
+padding while retaining the existing <code>og:image</code> fallback.</p>
+
+<h3>Adaptive selection</h3>
+
+<p>Publishers can already provide several <code>og:image</code> values, each followed by
+its own dimensions and alternative text. Consumers with a known target
+aspect ratio may use these dimensions to choose an image.</p>
+
+<pre><code>&lt;meta property="og:image" content="https://example.com/og-wide.jpg" /&gt;
+&lt;meta property="og:image:width" content="1200" /&gt;
+&lt;meta property="og:image:height" content="630" /&gt;
+&lt;meta property="og:image:alt" content="A landscape view of a workshop" /&gt;
+
+&lt;meta property="og:image" content="https://example.com/og-square.jpg" /&gt;
+&lt;meta property="og:image:width" content="1080" /&gt;
+&lt;meta property="og:image:height" content="1080" /&gt;
+&lt;meta property="og:image:alt" content="A square view of the workshop" /&gt;
+
+&lt;meta property="og:image" content="https://example.com/og-portrait.jpg" /&gt;
+&lt;meta property="og:image:width" content="1080" /&gt;
+&lt;meta property="og:image:height" content="1920" /&gt;
+&lt;meta property="og:image:alt" content="A portrait view of the workshop" /&gt;
+</code></pre>
+
+<p>For an image of known width and height, its aspect ratio is width divided by
+height. Among usable images with positive, known dimensions, consumers should
+prefer an image close to the target aspect ratio. For example, a consumer may
+compare the smaller of the image-to-target and target-to-image aspect ratio
+quotients; a value of 1 is an exact match. Consumers may apply their own
+minimum dimensions, supported image formats and acceptable cropping limits.
+If multiple candidates are equally suitable, the earlier image is preferred.
+Images with missing or invalid dimensions should not be preferred on the basis
+of aspect ratio unless the consumer can determine their dimensions.</p>
+
+<h3>Explicit selection</h3>
+
+<p>A publisher may also designate an image URL for a particular preview
+orientation using the following optional properties:</p>
+
+<ul>
+<li><code>og:image:landscape</code> - <a href="#url">url</a> - For a preview whose width exceeds its height.</li>
+<li><code>og:image:square</code> - <a href="#url">url</a> - For a preview whose width equals its height.</li>
+<li><code>og:image:portrait</code> - <a href="#url">url</a> - For a preview whose height exceeds its width.</li>
+</ul>
+
+<p>For example:</p>
+
+<pre><code>&lt;meta property="og:image" content="https://example.com/og-default.jpg" /&gt;
+&lt;meta property="og:image:alt" content="A view of a workshop" /&gt;
+
+&lt;meta property="og:image:landscape" content="https://example.com/og-wide.jpg" /&gt;
+&lt;meta property="og:image:square" content="https://example.com/og-square.jpg" /&gt;
+&lt;meta property="og:image:portrait" content="https://example.com/og-portrait.jpg" /&gt;
+</code></pre>
+
+<p>These URL properties apply to the object as a whole. They do not start a new
+<code>og:image</code> array entry and are not attributes of the preceding image. For
+compatibility with existing parsers, publishers should place them after all
+ordinary <code>og:image</code> entries and their associated structured properties. To
+provide dimensions, media type or alternative text for an explicitly
+designated image, publishers may also declare its URL in an ordinary
+<code>og:image</code> entry with its corresponding structured properties. A consumer
+should use metadata from the first such entry with the same URL, when present.
+If an orientation-specific property occurs more than once, the first usable
+URL is preferred.</p>
+
+<h3>Selection order and fallback</h3>
+
+<p>A consumer implementing this extension should apply the following order:</p>
+
+<ol>
+<li>If the target orientation is known, prefer a usable explicitly designated
+image for that orientation. A consumer may reject an image that does not
+meet its presentation requirements.</li>
+<li>If no suitable explicit image is available, consider the ordinary
+<code>og:image</code> entries using adaptive selection.</li>
+<li>If no suitable responsive candidate can be selected, or if the target
+aspect ratio is unknown, use the existing document-order preference for
+<code>og:image</code>.</li>
+</ol>
+
+<p>The required <code>og:image</code> property remains the default. Publishers are not
+required to provide all three orientations. Consumers that do not implement
+this extension can continue to use the existing image metadata and ignore
+the orientation-specific properties. The extension does not change the
+meaning or grouping of existing structured properties.</p>
 
 <hr />
 

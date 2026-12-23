@@ -66,6 +66,12 @@ recommended:
  * `og:site_name` - If your object is part of a larger web site, the name which
    should be displayed for the overall site. e.g., "IMDb".
  * `og:video` - A URL to a video file that complements this object.
+ * `og:image:landscape` - An image URL intended for a wider-than-tall preview.
+ * `og:image:square` - An image URL intended for an equally wide and tall preview.
+ * `og:image:portrait` - An image URL intended for a taller-than-wide preview.
+
+The three orientation-specific image properties are optional alternatives to
+the default image. See [Responsive Image Selection](#responsive_images).
 
 For example (line-break solely for display purposes):
 
@@ -132,6 +138,11 @@ If a tag can have multiple values, just put multiple versions of the same
 `<meta>` tag on your page. The first tag (from top to bottom) is given
 preference during conflicts.
 
+Consumers supporting [Responsive Image Selection](#responsive_images) may
+select an image suitable for the presentation context. Document order still
+determines preference among equally suitable images and the default when no
+responsive selection can be made. Other arrays are unaffected.
+
     <meta property="og:image" content="https://example.com/rock.jpg" />
     <meta property="og:image" content="https://example.com/rock2.jpg" />
 
@@ -150,6 +161,93 @@ For example:
 
 means there are 3 images on this page, the first image is `300x300`, the middle
 one has unspecified dimensions, and the last one is `1000`px tall.
+
+---
+## <a id="responsive_images" href="#responsive_images">Responsive Image Selection</a>
+
+An object may be displayed in several presentation contexts with different
+image aspect ratios. Publishers can provide separately composed images for
+these contexts. Consumers may select a suitable image to reduce cropping or
+padding while retaining the existing `og:image` fallback.
+
+### Adaptive selection
+
+Publishers can already provide several `og:image` values, each followed by
+its own dimensions and alternative text. Consumers with a known target
+aspect ratio may use these dimensions to choose an image.
+
+    <meta property="og:image" content="https://example.com/og-wide.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="A landscape view of a workshop" />
+
+    <meta property="og:image" content="https://example.com/og-square.jpg" />
+    <meta property="og:image:width" content="1080" />
+    <meta property="og:image:height" content="1080" />
+    <meta property="og:image:alt" content="A square view of the workshop" />
+
+    <meta property="og:image" content="https://example.com/og-portrait.jpg" />
+    <meta property="og:image:width" content="1080" />
+    <meta property="og:image:height" content="1920" />
+    <meta property="og:image:alt" content="A portrait view of the workshop" />
+
+For an image of known width and height, its aspect ratio is width divided by
+height. Among usable images with positive, known dimensions, consumers should
+prefer an image close to the target aspect ratio. For example, a consumer may
+compare the smaller of the image-to-target and target-to-image aspect ratio
+quotients; a value of 1 is an exact match. Consumers may apply their own
+minimum dimensions, supported image formats and acceptable cropping limits.
+If multiple candidates are equally suitable, the earlier image is preferred.
+Images with missing or invalid dimensions should not be preferred on the basis
+of aspect ratio unless the consumer can determine their dimensions.
+
+### Explicit selection
+
+A publisher may also designate an image URL for a particular preview
+orientation using the following optional properties:
+
+ * `og:image:landscape` - [url](#url) - For a preview whose width exceeds its height.
+ * `og:image:square` - [url](#url) - For a preview whose width equals its height.
+ * `og:image:portrait` - [url](#url) - For a preview whose height exceeds its width.
+
+For example:
+
+    <meta property="og:image" content="https://example.com/og-default.jpg" />
+    <meta property="og:image:alt" content="A view of a workshop" />
+
+    <meta property="og:image:landscape" content="https://example.com/og-wide.jpg" />
+    <meta property="og:image:square" content="https://example.com/og-square.jpg" />
+    <meta property="og:image:portrait" content="https://example.com/og-portrait.jpg" />
+
+These URL properties apply to the object as a whole. They do not start a new
+`og:image` array entry and are not attributes of the preceding image. For
+compatibility with existing parsers, publishers should place them after all
+ordinary `og:image` entries and their associated structured properties. To
+provide dimensions, media type or alternative text for an explicitly
+designated image, publishers may also declare its URL in an ordinary
+`og:image` entry with its corresponding structured properties. A consumer
+should use metadata from the first such entry with the same URL, when present.
+If an orientation-specific property occurs more than once, the first usable
+URL is preferred.
+
+### Selection order and fallback
+
+A consumer implementing this extension should apply the following order:
+
+ 1. If the target orientation is known, prefer a usable explicitly designated
+    image for that orientation. A consumer may reject an image that does not
+    meet its presentation requirements.
+ 2. If no suitable explicit image is available, consider the ordinary
+    `og:image` entries using adaptive selection.
+ 3. If no suitable responsive candidate can be selected, or if the target
+    aspect ratio is unknown, use the existing document-order preference for
+    `og:image`.
+
+The required `og:image` property remains the default. Publishers are not
+required to provide all three orientations. Consumers that do not implement
+this extension can continue to use the existing image metadata and ignore
+the orientation-specific properties. The extension does not change the
+meaning or grouping of existing structured properties.
 
 ---
 ## <a id="types" href="#types">Object Types</a>

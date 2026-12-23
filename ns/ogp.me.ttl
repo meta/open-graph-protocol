@@ -70,6 +70,21 @@ og:image a rdf:Property ;
   rdfs:comment "A description of what is in the image."@en-US ;
   rdfs:isDefinedBy og: ;
   rdfs:range ogc:string .
+<http://ogp.me/ns#image:landscape> a rdf:Property ;
+  rdfs:label "image landscape"@en-US ;
+  rdfs:comment "An image URL intended for a wider-than-tall preview."@en-US ;
+  rdfs:isDefinedBy og: ;
+  rdfs:range ogc:url .
+<http://ogp.me/ns#image:square> a rdf:Property ;
+  rdfs:label "image square"@en-US ;
+  rdfs:comment "An image URL intended for an equally wide and tall preview."@en-US ;
+  rdfs:isDefinedBy og: ;
+  rdfs:range ogc:url .
+<http://ogp.me/ns#image:portrait> a rdf:Property ;
+  rdfs:label "image portrait"@en-US ;
+  rdfs:comment "An image URL intended for a taller-than-wide preview."@en-US ;
+  rdfs:isDefinedBy og: ;
+  rdfs:range ogc:url .
 og:video a rdf:Property ;
   rdfs:label "video"@en-US ;
   rdfs:comment "A relevant video URL for your object."@en-US ;
